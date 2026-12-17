@@ -87,13 +87,18 @@ formatter = { command = "lucr", args = [] }
 ```json
   "languages": {
     "Lean4": {
-      "formatter": {
-        "external": {
-          "command": "lucr"
-        }
-      }
+      "format_on_save": "on",
+      "formatter": [
+        {
+          "external": {
+            "command": "lucr",
+            "arguments": ["{buffer_path}"],
+          }
+        },
+        "language_server"
+      ],
     }
-  },
+  }
 ```
 
 ## How It Works
