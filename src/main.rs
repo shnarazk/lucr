@@ -1,11 +1,11 @@
-#![allow(unused_imports)]
-use clap::Parser;
-use std::{
-    collections::HashMap,
-    fmt,
-    fs::{self, File, OpenOptions, exists},
-    io::{self, prelude::*},
-    path::{Path, PathBuf},
+use {
+    clap::Parser,
+    std::{
+        collections::HashMap,
+        fs::{File, OpenOptions},
+        io::{self, prelude::*},
+        path::Path,
+    },
 };
 
 const TABLE: [(&str, &str); 242] = [
@@ -353,18 +353,22 @@ fn unlatex(table: &HashMap<String, String>, s: &str) -> String {
 fn latex_to_unicode(table: &HashMap<String, String>, s: &str) -> String {
     let i = s
         .chars()
-        .position(|c| [' ', '\t', '(', '{', '[', '\n'].contains(&c))
+        .position(|c| [' ', '\t', '(', ')', '{', '}', '[', ']', '\n'].contains(&c))
         .unwrap_or(s.len().min(7));
     let keyword = &s[0..i];
     if let Some((len, symbol)) = lookup(table, keyword) {
         return format!("{}{}", symbol, &s[len..]);
+    } else if i > 1 {
+        let keyword = &s[0..i - 1];
+        if let Some((len, symbol)) = lookup(table, keyword) {
+            return format!("{}{}", symbol, &s[len..]);
+        }
         // } else if let Some(c) = s.chars().next() {
         //     if !c.is_alphabetic() {
         //         if let Some(j) = s.chars().position(|c| c.is_alphabetic()) {
         //             let keyword1 = &s[0..j];
-        //             dbg!(keyword1);
-        //             if let Some(symbol) = lookup(table, keyword1) {
-        //                 return format!("{}{}", symbol, &s[i..]);
+        //             if let Some((len, symbol) = lookup(table, keyword1) {
+        //                 return format!("{}{}", symbol, &s[len..]);
         //             }
         //         }
         //     }
