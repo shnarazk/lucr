@@ -300,12 +300,12 @@ fn main() {
     io::stdin()
         .read_to_string(&mut contents)
         .expect("failed to read");
-    let unecaped = contents.split("\\\\").collect::<Vec<_>>();
-    let gathered = unecaped
+    let unescaped = contents.split("\\\\").collect::<Vec<_>>();
+    let gathered = unescaped
         .iter()
         .enumerate()
         .map(|(i, s)| {
-            let cnv = unlatex(&table, s);
+            let cnv = convert(&table, s);
             if i == 0 {
                 cnv.to_string()
             } else {
@@ -337,20 +337,25 @@ fn dump_to<S: AsRef<str>>(path: &str, contents: S) {
     };
 }
 
-fn unlatex(table: &HashMap<String, String>, s: &str) -> String {
+fn convert(table: &HashMap<String, String>, s: &str) -> String {
     s.split('\\')
         .enumerate()
         .map(|(i, s)| {
             if i == 0 {
                 s.to_string()
             } else {
-                latex_to_unicode(table, s)
+                symbolize(table, s)
             }
         })
         .collect::<String>()
 }
 
-fn latex_to_unicode(table: &HashMap<String, String>, s: &str) -> String {
+fn symbolize(table: &HashMap<String, String>, s: &str) -> String {
+    if s.starts_with('.')
+        && let Some((len, symbol)) = lookup(table, ".")
+    {
+        return format!("{}{}", symbol, &s[len..]);
+    }
     let i = s
         .chars()
         .position(|c| [' ', '\t', '(', ')', '{', '}', '[', ']', '\n'].contains(&c))
@@ -363,15 +368,6 @@ fn latex_to_unicode(table: &HashMap<String, String>, s: &str) -> String {
         if let Some((len, symbol)) = lookup(table, keyword) {
             return format!("{}{}", symbol, &s[len..]);
         }
-        // } else if let Some(c) = s.chars().next() {
-        //     if !c.is_alphabetic() {
-        //         if let Some(j) = s.chars().position(|c| c.is_alphabetic()) {
-        //             let keyword1 = &s[0..j];
-        //             if let Some((len, symbol) = lookup(table, keyword1) {
-        //                 return format!("{}{}", symbol, &s[len..]);
-        //             }
-        //         }
-        //     }
     }
     format!("\\{s}")
 }
