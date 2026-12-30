@@ -358,7 +358,7 @@ fn symbolize(table: &HashMap<String, String>, s: &str) -> String {
     }
     let i = s
         .chars()
-        .position(|c| [' ', '\t', '(', ')', '{', '}', '[', ']', '\n'].contains(&c))
+        .position(|c| [' ', '.', '\t', '(', ')', '{', '}', '[', ']', '\n'].contains(&c))
         .unwrap_or(s.len().min(7));
     let keyword = &s[0..i];
     if let Some((len, symbol)) = lookup(table, keyword) {
